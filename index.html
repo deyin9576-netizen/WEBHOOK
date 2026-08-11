@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公司內部 ｜ 訂單與審核紀錄全功能管理系統</title>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --success-text: #34d399;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --warning-text: #fbbf24;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+    }
+
+    /* Top Header */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+    }
+    .brand-title h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .brand-title p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-action {
+      padding: 10px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-action:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+    }
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--primary);
+      padding: 14px 20px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      transform: translateX(120%);
+      transition: transform 0.3s ease;
+    }
+    .toast.show {
+      transform: translateX(0);
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.danger { border-left-color: var(--danger); }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .kpi-icon.success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .kpi-icon.warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .kpi-icon.accent { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+
+    .kpi-data .label { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-data .value { font-size: 22px; font-weight: 700; color: var(--text-main); }
+
+    /* Search & Control Panel */
+    .control-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .search-bar {
+      flex: 1;
+      position: relative;
+    }
+    .search-bar i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Webhook Config Panel */
+    .config-panel {
+      display: none;
+      background: #0f172a;
+      border: 1px dashed var(--card-border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .config-panel.show { display: block; }
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .config-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Table Container */
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      margin-bottom: 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #0f172a;
+      padding: 14px 16px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13px;
+      border-bottom: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .status-badge.warning {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .btn-icon-group {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-sm:hover { background: #334155; }
+    .btn-sm.edit-btn:hover { background: #0284c7; border-color: #0284c7; color: white; }
+    .btn-sm.delete-btn:hover { background: var(--danger); border-color: var(--danger); color: white; }
+
+    /* Modal Form Backdrop & Dialog */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-dialog {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .modal-header h3 { font-size: 18px; font-weight: 700; }
+    .close-modal { cursor: pointer; font-size: 20px; color: var(--text-muted); }
+    .close-modal:hover { color: white; }
+
+    /* Modal Form Layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-group.full-width {
+      grid-column: span 2;
+    }
+    @media (max-width: 540px) {
+      .field-group.full-width { grid-column: span 1; }
+    }
+    .field-group label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+    .modal-input:focus {
+      border-color: var(--primary);
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: auto;
+      padding-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+    <span id="toastMsg">操作成功</span>
+  </div>
+
+  <!-- Header Bar -->
+  <header class="header-bar">
+    <div class="brand-title">
+      <div class="brand-logo"><i class="fa-solid fa-building-user"></i></div>
+      <div>
+        <h1>公司內部訂單與審核紀錄全功能系統</h1>
+        <p>Internal Order Management System (Query / Create / Edit / Delete)</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-action btn-success" onclick="openCreateModal()">
+        <i class="fa-solid fa-plus"></i> 新增訂單
+      </button>
+      <button class="btn-action" onclick="toggleConfig()">
+        <i class="fa-solid fa-gear"></i> Webhook 網址設定
+      </button>
+      <button class="btn-action btn-primary" onclick="exportCSV()">
+        <i class="fa-solid fa-file-csv"></i> 匯出 CSV 報表
+      </button>
+    </div>
+  </header>
+
+  <!-- KPI Dashboard -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+      <div class="kpi-data">
+        <div class="label">總訂單筆數</div>
+        <div class="value" id="kpiTotalCount">0 筆</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon success"><i class="fa-solid fa-sack-dollar"></i></div>
+      <div class="kpi-data">
+        <div class="label">總銷售金額</div>
+        <div class="value" id="kpiTotalAmount">$ 0</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon warning"><i class="fa-solid fa-clock-rotate-left"></i></div>
+      <div class="kpi-data">
+        <div class="label">待會計/審核單</div>
+        <div class="value" id="kpiPendingCount">0 筆</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon accent"><i class="fa-solid fa-layer-group"></i></div>
+      <div class="kpi-data">
+        <div class="label">商品項目種類</div>
+        <div class="value" id="kpiProductTypes">0 項</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Control & Search Panel -->
+  <section class="control-panel">
+    
+    <!-- Config Panel for Webhook URLs -->
+    <div class="config-panel" id="configPanel">
+      <div class="config-grid">
+        <div>
+          <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">查詢 Webhook URL (GET)</label>
+          <input type="url" id="queryUrl" class="modal-input" 
+                 value="https://n8n-uofxwuq4.roamerhost.com/webhook/9ce2562a-ddfb-477b-8022-2c509ea6e46b">
+        </div>
+        <div>
+          <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px;">新增/編輯/刪除 Webhook URL (POST / DELETE)</label>
+          <input type="url" id="actionUrl" class="modal-input" 
+                 value="https://n8n-uofxwuq4.roamerhost.com/webhook/10e4d8b1-1f9f-409b-a1e8-4d5a5da9b205">
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Row -->
+    <div class="search-row">
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" class="search-input" 
+               placeholder="輸入萬能關鍵字（單號、姓名、電話、Email、商品、狀態...）" 
+               oninput="onSearchInput()">
+      </div>
+      <button class="btn-action btn-primary" onclick="fetchDataFromWebhook()">
+        <i class="fa-solid fa-rotate"></i> 重新整理
+      </button>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="controls-bar">
+      <div class="filter-tabs">
+        <button class="tab-btn active" onclick="filterByTab('all', this)">全部紀錄 (<span id="cntAll">0</span>)</button>
+        <button class="tab-btn" onclick="filterByTab('pending', this)">⏳ 待會計審核 (<span id="cntPending">0</span>)</button>
+        <button class="tab-btn" onclick="filterByTab('completed', this)">✅ 審核通過/正常 (<span id="cntCompleted">0</span>)</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Table View -->
+  <main class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>訂單編號</th>
+          <th>會員編號</th>
+          <th>購買人姓名</th>
+          <th>聯絡電話</th>
+          <th>EMAIL</th>
+          <th>商品名稱</th>
+          <th>分類</th>
+          <th>金額</th>
+          <th>購買日期</th>
+          <th>審核狀態</th>
+          <th>操作項</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- 動態數據 -->
+      </tbody>
+    </table>
+  </main>
+
+  <!-- Add / Edit Modal Dialog -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalFormTitle">新增訂單紀錄</h3>
+        <i class="fa-solid fa-xmark close-modal" onclick="closeModal()"></i>
+      </div>
+
+      <form id="orderForm" onsubmit="handleSaveOrder(event)">
+        <div class="form-grid">
+          
+          <div class="field-group">
+            <label for="f_order_id">訂單編號 (單號主鍵)</label>
+            <input type="text" id="f_order_id" class="modal-input" placeholder="例如：ORD-2026-101" required>
+          </div>
+
+          <div class="field-group">
+            <label for="f_member_id">會員編號</label>
+            <input type="text" id="f_member_id" class="modal-input" placeholder="例如：VIP-1101" required>
+          </div>
+
+          <div class="field-group">
+            <label for="f_customer_name">購買人姓名</label>
+            <input type="text" id="f_customer_name" class="modal-input" placeholder="例如：張小明" required>
+          </div>
+
+          <div class="field-group">
+            <label for="f_phone">聯絡電話</label>
+            <input type="text" id="f_phone" class="modal-input" placeholder="例如：0912-345-678" required>
+          </div>
+
+          <div class="field-group full-width">
+            <label for="f_email">電子郵件 EMAIL</label>
+            <input type="email" id="f_email" class="modal-input" placeholder="例如：ming@example.com" required>
+          </div>
+
+          <div class="field-group full-width">
+            <label for="f_product_name">商品名稱</label>
+            <input type="text" id="f_product_name" class="modal-input" placeholder="例如：玫瑰精萃抗老精華" required>
+          </div>
+
+          <div class="field-group">
+            <label for="f_category">商品分類</label>
+            <input type="text" id="f_category" class="modal-input" placeholder="例如：美妝保養" required>
+          </div>
+
+          <div class="field-group">
+            <label for="f_purchase_amount">購買金額 ($)</label>
+            <input type="number" id="f_purchase_amount" class="modal-input" placeholder="例如：3200" required>
+          </div>
+
+          <div class="field-group">
+            <label for="f_purchase_date">購買日期</label>
+            <input type="date" id="f_purchase_date" class="modal-input" required>
+          </div>
+
+          <div class="field-group">
+            <label for="f_audit_status">審核狀態</label>
+            <input type="text" id="f_audit_status" class="modal-input" placeholder="例如：需會計審核 2026-08-11" required>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-action" onclick="closeModal()">取消</button>
+          <button type="submit" class="btn-action btn-primary" id="saveBtn">
+            <i class="fa-solid fa-floppy-disk"></i> 儲存訂單
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2026 公司內部全功能訂單管理 Portal ｜ Integrated with n8n Webhooks (GET / POST / DELETE)
+  </footer>
+
+  <script>
+    // 預設備用資料 (當網絡未連通時提供展示)
+    const MOCK_RECORDS = [
+      {
+        "row_number": 2,
+        "訂單編號": "ORD-2026-001",
+        "會員編號": "VIP-1001",
+        "購買人姓名": "陳冠宇",
+        "電話": "0912-345-678",
+        "EMAIL": "guanyu.chen@example.com",
+        "商品名稱": "無線降噪藍芽耳機",
+        "商品分類": "3C數碼",
+        "購買金額": "3200",
+        "購買日期": "2026-01-05",
+        "審核": "需會計審核 2026-01-05"
+      }
+    ];
+
+    let allRecords = [];
+    let filteredRecords = [];
+    let currentTab = 'all';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchDataFromWebhook();
+    });
+
+    function toggleConfig() {
+      document.getElementById('configPanel').classList.toggle('show');
+    }
+
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = msg;
+      if (isSuccess) {
+        toast.className = 'toast show success';
+        toastIcon.className = 'fa-solid fa-circle-check';
+      } else {
+        toast.className = 'toast show danger';
+        toastIcon.className = 'fa-solid fa-triangle-exclamation';
+      }
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // 1. 查詢 (GET)
+    async function fetchDataFromWebhook() {
+      const queryUrl = document.getElementById('queryUrl').value.trim();
+      try {
+        const response = await fetch(`${queryUrl}?q=`, { method: 'GET' });
+        if (response.ok) {
+          const data = await response.json();
+          allRecords = Array.isArray(data) ? data : [data];
+          showToast('資料已更新同步', true);
+        } else {
+          throw new Error('Response Error');
+        }
+      } catch (err) {
+        console.warn('Webhook 連線失敗，載入備用資料...', err);
+        allRecords = MOCK_RECORDS;
+      }
+      applyFilterAndRender();
+    }
+
+    function onSearchInput() {
+      applyFilterAndRender();
+    }
+
+    function filterByTab(tab, btnEl) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      applyFilterAndRender();
+    }
+
+    function applyFilterAndRender() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      let base = allRecords.filter(item => {
+        const status = String(item['審核'] || '');
+        if (currentTab === 'pending') return status.includes('審核') || status.includes('待處理');
+        if (currentTab === 'completed') return !status.includes('審核') && !status.includes('待處理');
+        return true;
+      });
+
+      if (keyword) {
+        filteredRecords = base.filter(item => {
+          return Object.values(item).some(val => 
+            String(val || '').toLowerCase().includes(keyword)
+          );
+        });
+      } else {
+        filteredRecords = base;
+      }
+
+      updateKPIs();
+      renderTable();
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpiTotalCount').textContent = `${allRecords.length} 筆`;
+      
+      const totalSum = allRecords.reduce((sum, item) => sum + (Number(item['購買金額']) || 0), 0);
+      document.getElementById('kpiTotalAmount').textContent = `$ ${totalSum.toLocaleString()}`;
+
+      const pending = allRecords.filter(item => {
+        const st = String(item['審核'] || '');
+        return st.includes('審核') || st.includes('待處理');
+      });
+      document.getElementById('kpiPendingCount').textContent = `${pending.length} 筆`;
+
+      const categories = new Set(allRecords.map(item => item['商品分類']).filter(Boolean));
+      document.getElementById('kpiProductTypes').textContent = `${categories.size} 種`;
+
+      document.getElementById('cntAll').textContent = allRecords.length;
+      document.getElementById('cntPending').textContent = pending.length;
+      document.getElementById('cntCompleted').textContent = allRecords.length - pending.length;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      if (filteredRecords.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding: 32px; color: var(--text-muted);">查無符合的內部訂單資料</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredRecords.map((item, idx) => {
+        const status = item['審核'] || '正常';
+        const isPending = status.includes('審核') || status.includes('待處理');
+        const badgeClass = isPending ? 'status-badge warning' : 'status-badge';
+        const badgeIcon = isPending ? 'fa-clock' : 'fa-check';
+
+        const jsonStr = JSON.stringify(item).replace(/'/g, "&apos;");
+
+        return `
+          <tr>
+            <td>${item['row_number'] || idx + 1}</td>
+            <td style="font-weight:600; color: var(--accent);">${item['訂單編號'] || '-'}</td>
+            <td>${item['會員編號'] || '-'}</td>
+            <td style="font-weight:600;">${item['購買人姓名'] || '-'}</td>
+            <td>${item['電話'] || '-'}</td>
+            <td>${item['EMAIL'] || '-'}</td>
+            <td>${item['商品名稱'] || '-'}</td>
+            <td><span style="background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px; font-size: 12px;">${item['商品分類'] || '-'}</span></td>
+            <td style="font-weight:600; color: #38bdf8;">$ ${Number(item['購買金額'] || 0).toLocaleString()}</td>
+            <td>${item['購買日期'] || '-'}</td>
+            <td><span class="${badgeClass}"><i class="fa-solid ${badgeIcon}"></i> ${status}</span></td>
+            <td>
+              <div class="btn-icon-group">
+                <button class="btn-sm edit-btn" onclick='openEditModal(${jsonStr})'>
+                  <i class="fa-solid fa-pen-to-square"></i> 編輯
+                </button>
+                <button class="btn-sm delete-btn" onclick='handleDeleteOrder("${item['訂單編號']}")'>
+                  <i class="fa-solid fa-trash"></i> 刪除
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Modal Control
+    function openCreateModal() {
+      document.getElementById('modalFormTitle').textContent = '新增訂單紀錄';
+      document.getElementById('orderForm').reset();
+      document.getElementById('f_order_id').readOnly = false;
+      document.getElementById('f_purchase_date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('f_audit_status').value = `待會計審核 ${new Date().toISOString().split('T')[0]}`;
+      document.getElementById('modalBackdrop').classList.add('show');
+    }
+
+    function openEditModal(item) {
+      document.getElementById('modalFormTitle').textContent = `編輯訂單 - ${item['訂單編號']}`;
+      
+      document.getElementById('f_order_id').value = item['訂單編號'] || '';
+      document.getElementById('f_order_id').readOnly = true; // 訂單編號為比對主鍵
+      document.getElementById('f_member_id').value = item['會員編號'] || '';
+      document.getElementById('f_customer_name').value = item['購買人姓名'] || '';
+      document.getElementById('f_phone').value = item['電話'] || '';
+      document.getElementById('f_email').value = item['EMAIL'] || '';
+      document.getElementById('f_product_name').value = item['商品名稱'] || '';
+      document.getElementById('f_category').value = item['商品分類'] || '';
+      document.getElementById('f_purchase_amount').value = item['購買金額'] || '';
+      document.getElementById('f_purchase_date').value = item['購買日期'] || new Date().toISOString().split('T')[0];
+      document.getElementById('f_audit_status').value = item['審核'] || '';
+
+      document.getElementById('modalBackdrop').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('show');
+    }
+
+    // 2. 新增 / 編輯 (POST)
+    async function handleSaveOrder(event) {
+      event.preventDefault();
+      
+      const actionUrl = document.getElementById('actionUrl').value.trim();
+      const saveBtn = document.getElementById('saveBtn');
+
+      const payload = {
+        "order_id": document.getElementById('f_order_id').value.trim(),
+        "member_id": document.getElementById('f_member_id').value.trim(),
+        "customer_name": document.getElementById('f_customer_name').value.trim(),
+        "phone": document.getElementById('f_phone').value.trim(),
+        "email": document.getElementById('f_email').value.trim(),
+        "product_name": document.getElementById('f_product_name').value.trim(),
+        "category": document.getElementById('f_category').value.trim(),
+        "purchase_amount": document.getElementById('f_purchase_amount').value.trim(),
+        "purchase_date": document.getElementById('f_purchase_date').value.trim(),
+        "audit_status": document.getElementById('f_audit_status').value.trim()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 儲存中...`;
+
+      try {
+        const response = await fetch(actionUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          showToast(`訂單 ${payload.order_id} 儲存成功！`, true);
+          closeModal();
+          // 自動重新整理資料
+          setTimeout(fetchDataFromWebhook, 1000);
+        } else {
+          throw new Error('Save Failed');
+        }
+      } catch (err) {
+        console.error('儲存訂單失敗:', err);
+        showToast('儲存失敗，請檢查網路連線或 n8n Webhook 開啟狀態', false);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> 儲存訂單`;
+      }
+    }
+
+    // 3. 刪除 (DELETE)
+    async function handleDeleteOrder(orderId) {
+      if (!confirm(`確定要刪除訂單 [${orderId}] 嗎？此操作將同步自 Google Sheets 移除。`)) {
+        return;
+      }
+
+      const actionUrl = document.getElementById('actionUrl').value.trim();
+
+      const payload = {
+        "order ID": orderId,
+        "order_id": orderId
+      };
+
+      try {
+        const response = await fetch(actionUrl, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          showToast(`訂單 ${orderId} 已成功刪除`, true);
+          setTimeout(fetchDataFromWebhook, 1000);
+        } else {
+          throw new Error('Delete Failed');
+        }
+      } catch (err) {
+        console.error('刪除失敗:', err);
+        showToast('刪除失敗，請確認 n8n Delete Webhook 是否開啟', false);
+      }
+    }
+
+    // 4. 匯出 CSV 報表
+    function exportCSV() {
+      if (filteredRecords.length === 0) return alert('目前無可匯出的資料！');
+      const headers = ["row_number", "訂單編號", "會員編號", "購買人姓名", "電話", "EMAIL", "商品名稱", "商品分類", "購買金額", "購買日期", "審核"];
+      let csvContent = "\uFEFF" + headers.join(",") + "\n";
+
+      filteredRecords.forEach(item => {
+        const row = headers.map(h => `"${String(item[h] || '').replace(/"/g, '""')}"`).join(",");
+        csvContent += row + "\n";
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `公司訂單匯出_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+    }
+  </script>
+</body>
+</html>
